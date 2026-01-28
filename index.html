@@ -1,0 +1,671 @@
+<!DOCTYPE html>  
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Điểm - Hoàn Chỉnh</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #f5f7fa; padding: 20px; }
+        .container { max-width: 1400px; margin: auto; background: white; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 25px; text-align: center; }
+        .main { display: flex; padding: 25px; gap: 25px; }
+        .left-panel { flex: 1; }
+        .right-panel { flex: 2; }
+        .form-section, .stats-section, .table-section { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #dee2e6; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 5px; }
+        .btn { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; font-weight: bold; }
+        .btn-primary { background: #2a5298; color: white; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { padding: 12px; border: 1px solid #dee2e6; text-align: left; }
+        th { background: #2a5298; color: white; }
+        .grade-A { color: #28a745; font-weight: bold; background: #d4edda; padding: 3px 8px; border-radius: 4px; }
+        .grade-B { color: #17a2b8; font-weight: bold; background: #d1ecf1; padding: 3px 8px; border-radius: 4px; }
+        .grade-C { color: #ffc107; font-weight: bold; background: #fff3cd; padding: 3px 8px; border-radius: 4px; }
+        .grade-D { color: #fd7e14; font-weight: bold; background: #ffe5d0; padding: 3px 8px; border-radius: 4px; }
+        .grade-F { color: #dc3545; font-weight: bold; background: #f8d7da; padding: 3px 8px; border-radius: 4px; }
+        .passed { color: #28a745; font-weight: bold; }
+        .failed { color: #dc3545; font-weight: bold; }
+        .action-btn { padding: 5px 10px; margin: 0 3px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .stat-card { background: white; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #2a5298; }
+        .stat-value { font-size: 28px; font-weight: bold; color: #2a5298; }
+        .empty-msg { text-align: center; padding: 40px; color: #6c757d; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Bảng Điểm Học Tập</h1>
+            <p>Đinh Thị Nguyệt Nga - Lớp Đại học Công nghệ thông tin 2 K24</p>
+        </header>
+        
+        <div class="main">
+            <div class="left-panel">
+                <div class="form-section">
+                    <h3>📝 Nhập điểm học phần</h3>
+                    <form id="gradeForm">
+                        <div style="display: flex; gap: 10px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Tên học phần *</label>
+                                <input type="text" id="subjectName" required placeholder="Toán cao cấp">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Mã học phần *</label>
+                                <input type="text" id="subjectCode" required placeholder="MATH101">
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Số tín chỉ *</label>
+                                <select id="credit" required>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3" selected>3</option>
+                                    <option value="4">4</option>
+                                    <option value="10">10</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Học kỳ *</label>
+                                <select id="semester" required>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>Điểm chuyên cần</label>
+                                <input type="number" id="attendance" min="0" max="10" step="0.1" value="8.0">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>Điểm kiểm tra</label>
+                                <input type="number" id="midterm" min="0" max="10" step="0.1" value="7.5">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Điểm thi * (≥ 3.0 mới đạt)</label>
+                            <input type="number" id="final" min="0" max="10" step="0.1" required value="8.5">
+                        </div>
+                        
+                        <input type="hidden" id="recordId" value="">
+                        
+                        <div>
+                            <button type="submit" class="btn btn-primary" id="saveBtn">💾 Lưu học phần</button>
+                            <button type="button" id="cancelBtn" class="btn" style="display: none; background: #6c757d; color: white;">✖ Hủy</button>
+                            <button type="button" id="resetBtn" class="btn">🔄 Làm mới</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="stats-section">
+                    <h3>📈 Thống kê học tập</h3>
+                    <div class="stat-card">
+                        <div>GPA tích lũy</div>
+                        <div class="stat-value" id="gpaValue">0.00</div>
+                        <div>Thang điểm 4.0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div>Tổng tín chỉ</div>
+                        <div class="stat-value" id="totalCredits">0</div>
+                        <div>Đã tích lũy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div>Học phần đạt</div>
+                        <div class="stat-value" id="passedSubjects">0/0</div>
+                        <div>Tỷ lệ: <span id="passRate">0%</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div>Xếp hạng</div>
+                        <div class="stat-value" id="academicLevel">-</div>
+                        <div id="academicDesc"></div>
+                    </div>
+                    <div class="stat-card" id="semesterGPABox" style="display:none;"></div>
+
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="table-section">
+                    <h3>📋 Bảng điểm chi tiết</h3>
+                    <div style="overflow-x: auto;">
+                        <!-- 🔍 Tìm kiếm & lọc học phần -->
+<div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+    <input 
+        type="text" 
+        id="searchInput" 
+        placeholder="🔍 Tìm theo tên hoặc mã học phần..."
+        style="flex:2; padding:8px; border:1px solid #ced4da; border-radius:5px;"
+    >
+
+    <select 
+        id="filterSemester"
+        style="flex:1; padding:8px; border:1px solid #ced4da; border-radius:5px;"
+    >
+        <option value="">📚 Tất cả học kỳ</option>
+        <option value="1">Kỳ 1</option>
+        <option value="2">Kỳ 2</option>
+        <option value="3">Kỳ 3</option>
+        <option value="4">Kỳ 4</option>
+        <option value="5">Kỳ 5</option>
+        <option value="6">Kỳ 6</option>
+        <option value="7">Kỳ 7</option>
+        <option value="8">Kỳ 8</option>
+    </select>
+</div>
+                        <table id="gradeTable">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Học phần</th>
+                                    <th>Mã HP</th>
+                                    <th>TC</th>
+                                    <th>HK</th>
+                                    <th>Điểm CC</th>
+                                    <th>Điểm KT</th>
+                                    <th>Điểm thi</th>
+                                    <th>Điểm TB</th>
+                                    <th>Điểm chữ</th>
+                                    <th>Kết quả</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gradeTableBody">
+                                <!-- Dữ liệu sẽ hiện ở đây -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyMessage" class="empty-msg">Chưa có dữ liệu. Hãy thêm học phần đầu tiên!</div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>🔄 Thao tác</h3>
+                    <div>
+                        <button onclick="exportData()" class="btn btn-success">📤 Xuất bảng điểm</button>
+                        <button onclick="clearAllData()" class="btn btn-danger">🗑️ Xóa tất cả</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== BIẾN TOÀN CỤC ==========
+        let gradeRecords = [];
+        let nextId = 1;
+        let isEditing = false;
+        let currentEditId = null;
+
+        // ========== DOM ELEMENTS ==========
+        const gradeForm = document.getElementById('gradeForm');
+        const gradeTableBody = document.getElementById('gradeTableBody');
+        const emptyMessage = document.getElementById('emptyMessage');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        
+        // Thống kê
+        const gpaValue = document.getElementById('gpaValue');
+        const totalCredits = document.getElementById('totalCredits');
+        const passedSubjects = document.getElementById('passedSubjects');
+        const passRate = document.getElementById('passRate');
+        const academicLevel = document.getElementById('academicLevel');
+        const academicDesc = document.getElementById('academicDesc');
+
+        // 🔍 Tìm kiếm & lọc
+        const searchInput = document.getElementById('searchInput');
+        const filterSemester = document.getElementById('filterSemester');
+
+        searchInput.addEventListener('input', renderTable);
+        filterSemester.addEventListener('change', renderTable);
+
+        // ========== LOCALSTORAGE FUNCTIONS ==========
+        function saveToLocalStorage() {
+            localStorage.setItem('gradeRecords', JSON.stringify(gradeRecords));
+            localStorage.setItem('nextId', nextId.toString());
+        }
+
+        function loadFromLocalStorage() {
+            const savedRecords = localStorage.getItem('gradeRecords');
+            const savedNextId = localStorage.getItem('nextId');
+            
+            if (savedRecords) {
+                gradeRecords = JSON.parse(savedRecords);
+                const keyword = searchInput.value.toLowerCase();
+                const semesterFilter = filterSemester.value;
+
+                const filteredRecords = gradeRecords.filter(record => {
+                        const matchKeyword =
+                        record.subjectName.toLowerCase().includes(keyword) ||
+                        record.subjectCode.toLowerCase().includes(keyword);
+
+                         const matchSemester =
+                         semesterFilter === "" || record.semester === semesterFilter;
+
+                         return matchKeyword && matchSemester;
+                });
+
+                filteredRecords.forEach((record, index) => {
+
+                    // Đảm bảo các giá trị số
+                    record.attendance = parseFloat(record.attendance);
+                    record.midterm = parseFloat(record.midterm);
+                    record.final = parseFloat(record.final);
+                    record.average = parseFloat(record.average);
+                    record.credit = parseInt(record.credit);
+                });
+            }
+            
+            if (savedNextId) {
+                nextId = parseInt(savedNextId);
+            }
+            
+            renderTable();
+        }
+
+        // ========== HÀM TÍNH TOÁN ==========
+        function calculateAverage(attendance, midterm, final) {
+    const rawAverage = (attendance * 2 + midterm * 3 + final * 5) / 10;
+    return Math.round(rawAverage * 10) / 10; // Làm tròn đến 1 chữ số thập phân
+}
+        
+        function getLetterGrade(average, final) {
+            if (final < 3) return "F";
+            if (average >= 8.5) return "A";
+            if (average >= 7.5) return "B";
+            if (average >= 5.5) return "C";
+            if (average >= 3) return "D";
+            return "F";
+        }
+        
+        function getResult(average, final) {
+            return (final >= 3 && average >= 3) ? "Đạt" : "Không đạt";
+        }
+        
+        function gradeToGPA(letterGrade) {
+            switch(letterGrade) {
+                case 'A': return 4.0;
+                case 'B': return 3.0;
+                case 'C': return 2.0;
+                case 'D': return 1.0;
+                default: return 0.0;
+            }
+        }
+        
+        function getAcademicLevel(gpa) {
+            if (gpa >= 3.6) return "Xuất sắc";
+            if (gpa >= 3.2) return "Giỏi";
+            if (gpa >= 2.5) return "Khá";
+            if (gpa >= 2.0) return "Trung bình";
+            return "Yếu";
+        }
+        // ===== GPA & HỌC LỰC THEO KỲ =====
+function calculateSemesterStats() {
+    const semesterMap = {};
+
+    gradeRecords.forEach(r => {
+        if (!semesterMap[r.semester]) {
+            semesterMap[r.semester] = {
+                totalCredits: 0,
+                totalGPA: 0
+            };
+        }
+
+        const gpa = gradeToGPA(r.letterGrade);
+        semesterMap[r.semester].totalCredits += r.credit;
+        semesterMap[r.semester].totalGPA += gpa * r.credit;
+    });
+
+    const results = [];
+    for (const semester in semesterMap) {
+        const data = semesterMap[semester];
+        if (data.totalCredits > 0) {
+            const gpa = +(data.totalGPA / data.totalCredits).toFixed(2);
+            results.push({
+                semester,
+                gpa,
+                level: getAcademicLevel(gpa)
+            });
+        }
+    }
+
+    return results;
+}
+function renderSemesterGPATable() {
+    const box = document.getElementById('semesterGPABox');
+    const data = calculateSemesterStats();
+
+    if (data.length === 0) {
+        box.style.display = 'none';
+        return;
+    }
+
+    box.style.display = 'block';
+
+    let tableHTML = `
+        <div style="font-weight:bold; margin-bottom:10px;">📊 GPA theo kỳ</div>
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background:#2a5298; color:white;">
+                    <th style="padding:8px;">Học kỳ</th>
+                    <th style="padding:8px;">GPA</th>
+                    <th style="padding:8px;">Xếp hạng</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    data.forEach(d => {
+        tableHTML += `
+            <tr>
+                <td style="padding:8px; border:1px solid #dee2e6; text-align:center;">${d.semester}</td>
+                <td style="padding:8px; border:1px solid #dee2e6; text-align:center;">${d.gpa}</td>
+                <td style="padding:8px; border:1px solid #dee2e6; text-align:center;">${d.level}</td>
+            </tr>
+        `;
+    });
+
+    tableHTML += `
+            </tbody>
+        </table>
+    `;
+
+    box.innerHTML = tableHTML;
+}
+
+
+        // ========== HIỂN THỊ BẢNG ==========
+        function renderTable() {
+            gradeTableBody.innerHTML = '';
+            const keyword = searchInput.value.toLowerCase();
+const semesterFilter = filterSemester.value;
+
+const filteredRecords = gradeRecords.filter(record => {
+    const matchKeyword =
+        record.subjectName.toLowerCase().includes(keyword) ||
+        record.subjectCode.toLowerCase().includes(keyword);
+
+    const matchSemester =
+        semesterFilter === "" || record.semester === semesterFilter;
+
+    return matchKeyword && matchSemester;
+});
+
+            
+           if (filteredRecords.length === 0) {
+                emptyMessage.style.display = 'block';
+                return;
+            }
+            
+            emptyMessage.style.display = 'none';
+            
+           filteredRecords.forEach((record, index) => {
+                const row = document.createElement('tr');
+                
+                // Xác định class cho điểm chữ
+                let gradeClass = '';
+                switch(record.letterGrade) {
+                    case 'A': gradeClass = 'grade-A'; break;
+                    case 'B': gradeClass = 'grade-B'; break;
+                    case 'C': gradeClass = 'grade-C'; break;
+                    case 'D': gradeClass = 'grade-D'; break;
+                    case 'F': gradeClass = 'grade-F'; break;
+                }
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${record.subjectName}</td>
+                    <td>${record.subjectCode}</td>
+                    <td>${record.credit}</td>
+                    <td>${record.semester}</td>
+                    <td>${record.attendance.toFixed(1)}</td>
+                    <td>${record.midterm.toFixed(1)}</td>
+                    <td>${record.final.toFixed(1)}</td>
+                    <td><strong>${record.average.toFixed(2)}</strong></td>
+                    <td><span class="${gradeClass}">${record.letterGrade}</span></td>
+                    <td class="${record.result === 'Đạt' ? 'passed' : 'failed'}">
+                        <strong>${record.result}</strong>
+                    </td>
+                    <td>
+                        <button onclick="editRecord(${record.id})" class="action-btn" style="background: #ffc107; color: #333;">✏️ Sửa</button>
+                        <button onclick="deleteRecord(${record.id})" class="action-btn" style="background: #dc3545; color: white;">🗑️ Xóa</button>
+                    </td>
+                `;
+                
+                gradeTableBody.appendChild(row);
+            });
+            
+            updateStatistics();
+            renderSemesterGPATable();
+        }
+
+        // ========== CẬP NHẬT THỐNG KÊ ==========
+        function updateStatistics() {
+            let totalCredit = 0;
+            let totalGPA = 0;
+            let passedCount = 0;
+            
+            gradeRecords.forEach(record => {
+                 if (record.result === "Đạt") {
+                     totalCredit += record.credit;
+                     const gpa = gradeToGPA(record.letterGrade);
+                     totalGPA += gpa * record.credit;
+                     passedCount++;
+                 }
+            });
+    
+            // Tính GPA tích lũy
+            const cumulativeGPA = totalCredit > 0 ? (totalGPA / totalCredit).toFixed(2) : "0.00";
+            const totalSubjects = gradeRecords.length;
+            gpaValue.textContent = cumulativeGPA;
+            
+            // Cập nhật DOM
+            gpaValue.textContent = cumulativeGPA;
+            totalCredits.textContent = totalCredit;
+            const REQUIRED_CREDITS = 130; // Tổng tín chỉ cần đạt
+            passedSubjects.textContent = `${passedCount}/${totalSubjects}`;
+           passRate.textContent =
+                totalSubjects > 0
+                 ? `${((passedCount / totalSubjects) * 100).toFixed(1)}%`
+                 : "0%";
+
+            
+            // Xác định học lực
+            const gpaNum = parseFloat(cumulativeGPA);
+            const level = getAcademicLevel(gpaNum);
+            academicLevel.textContent = level;
+            
+            // Mô tả học lực
+            let desc = "";
+            if (gpaNum >= 3.6) desc = "🎉 Xuất sắc! Tiếp tục phát huy!";
+            else if (gpaNum >= 3.2) desc = "👍 Giỏi! Rất tốt!";
+            else if (gpaNum >= 2.5) desc = "✨ Khá! Cố gắng hơn nữa!";
+            else if (gpaNum >= 2.0) desc = "📚 Trung bình! Cần nỗ lực!";
+            else desc = "⚠️ Cần cải thiện!";
+            academicDesc.textContent = desc;
+        }
+
+        // ========== XỬ LÝ FORM ==========
+        gradeForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const subjectName = document.getElementById('subjectName').value;
+            const subjectCode = document.getElementById('subjectCode').value;
+            const credit = parseInt(document.getElementById('credit').value);
+            const semester = document.getElementById('semester').value;
+            const attendance = parseFloat(document.getElementById('attendance').value) || 0;
+            const midterm = parseFloat(document.getElementById('midterm').value) || 0;
+            const final = parseFloat(document.getElementById('final').value);
+            
+            // Tính toán
+            const average = calculateAverage(attendance, midterm, final);
+            const letterGrade = getLetterGrade(average, final);
+            const result = getResult(average, final);
+            
+            if (isEditing && currentEditId) {
+                // Sửa bản ghi
+                const index = gradeRecords.findIndex(r => r.id === currentEditId);
+                if (index !== -1) {
+                    gradeRecords[index] = {
+                        id: currentEditId,
+                        subjectName, subjectCode, credit, semester,
+                        attendance, midterm, final, average, letterGrade, result
+                    };
+                }
+                alert(`✅ Đã cập nhật: ${subjectName}`);
+                isEditing = false;
+                currentEditId = null;
+                cancelBtn.style.display = 'none';
+                saveBtn.textContent = '💾 Lưu học phần';
+            } else {
+                // Thêm mới
+                const newRecord = {
+                    id: nextId++,
+                    subjectName, subjectCode, credit, semester,
+                    attendance, midterm, final, average, letterGrade, result
+                };
+                gradeRecords.push(newRecord);
+                alert(`✅ Đã thêm: ${subjectName}`);
+            }
+            
+            // Reset form
+            gradeForm.reset();
+            document.getElementById('credit').value = '3';
+            document.getElementById('semester').value = 'I';
+            document.getElementById('attendance').value = '8.0';
+            document.getElementById('midterm').value = '7.5';
+            document.getElementById('final').value = '8.5';
+            
+            // Lưu vào localStorage
+            saveToLocalStorage();
+            
+            // Hiển thị lại
+            renderTable();
+        });
+
+        // ========== CHỨC NĂNG SỬA ==========
+        window.editRecord = function(id) {
+            const record = gradeRecords.find(r => r.id === id);
+            if (!record) return;
+            
+            // Điền dữ liệu vào form
+            document.getElementById('subjectName').value = record.subjectName;
+            document.getElementById('subjectCode').value = record.subjectCode;
+            document.getElementById('credit').value = record.credit;
+            document.getElementById('semester').value = record.semester;
+            document.getElementById('attendance').value = record.attendance;
+            document.getElementById('midterm').value = record.midterm;
+            document.getElementById('final').value = record.final;
+            document.getElementById('recordId').value = record.id;
+            
+            // Chuyển sang chế độ sửa
+            isEditing = true;
+            currentEditId = id;
+            cancelBtn.style.display = 'inline-block';
+            saveBtn.textContent = '💾 Cập nhật';
+            
+            // Cuộn lên đầu form
+            document.getElementById('subjectName').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('subjectName').focus();
+            
+            alert(`📝 Đang chỉnh sửa: ${record.subjectName}`);
+        };
+
+        // ========== CHỨC NĂNG XÓA ==========
+        window.deleteRecord = function(id) {
+            if (!confirm('Bạn có chắc muốn xóa học phần này?')) return;
+            
+            gradeRecords = gradeRecords.filter(record => record.id !== id);
+            alert('🗑️ Đã xóa học phần!');
+            
+            // Lưu vào localStorage
+            saveToLocalStorage();
+            
+            renderTable();
+        };
+
+        // ========== CÁC CHỨC NĂNG KHÁC ==========
+        cancelBtn.addEventListener('click', function() {
+            isEditing = false;
+            currentEditId = null;
+            cancelBtn.style.display = 'none';
+            saveBtn.textContent = '💾 Lưu học phần';
+            gradeForm.reset();
+            document.getElementById('credit').value = '3';
+            document.getElementById('semester').value = 'I';
+            document.getElementById('attendance').value = '8.0';
+            document.getElementById('midterm').value = '7.5';
+            document.getElementById('final').value = '8.5';
+        });
+
+        resetBtn.addEventListener('click', function() {
+            gradeForm.reset();
+            document.getElementById('credit').value = '3';
+            document.getElementById('semester').value = 'I';
+            document.getElementById('attendance').value = '8.0';
+            document.getElementById('midterm').value = '7.5';
+            document.getElementById('final').value = '8.5';
+            document.getElementById('subjectName').focus();
+        });
+
+        window.exportData = function() {
+            if (gradeRecords.length === 0) {
+                alert('Không có dữ liệu để xuất!');
+                return;
+            }
+            
+            let csv = 'STT,Học phần,Mã HP,Tín chỉ,Học kỳ,Điểm CC,Điểm KT,Điểm thi,Điểm TB,Điểm chữ,Kết quả\n';
+            
+            gradeRecords.forEach((record, index) => {
+                csv += `${index + 1},"${record.subjectName}","${record.subjectCode}",${record.credit},"${record.semester}",${record.attendance.toFixed(1)},${record.midterm.toFixed(1)},${record.final.toFixed(1)},${record.average.toFixed(2)},${record.letterGrade},${record.result}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bang-diem-' + new Date().toISOString().slice(0,10) + '.csv';
+            a.click();
+            
+            alert('📁 Đã xuất file CSV thành công!');
+        };
+
+        window.clearAllData = function() {
+            if (!confirm('Bạn có chắc muốn xóa TẤT CẢ dữ liệu?')) return;
+            
+            gradeRecords = [];
+            nextId = 1;
+            
+            // Xóa localStorage
+            localStorage.removeItem('gradeRecords');
+            localStorage.removeItem('nextId');
+            
+            renderTable();
+            alert('✅ Đã xóa tất cả dữ liệu!');
+        };
+
+        // ========== KHỞI ĐỘNG ==========
+        // Tải dữ liệu từ localStorage khi trang load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            
+            // Focus vào ô đầu tiên
+            document.getElementById('subjectName').focus();
+        });
+    </script>
+</body>
+</html> 
